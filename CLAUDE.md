@@ -93,7 +93,9 @@ New backups are `.flexnotes`; `.fitlens` files and `FitLens_auto_` backups still
 9. **The local model writes all code (owner, 2026-11-03).** Every code change (app code, tests, resources, Gradle,
    scripts, audit and CI fixes) is written by whichever model OpenCode is set to use (owner, 2026-11-04: model-agnostic;
    today local models served by Unsloth Studio), run headlessly through OpenCode by
-   `.claude/scripts/local-coder.ps1`. Claude agents never edit code, not even one line: they triage, design, write
+   `.claude/scripts/local-coder.ps1`. **Claude's usage limits never stop the coder (owner, 2026-11-27):** orders go to
+   the coder worker (`queue-orders.ps1`, a process no Claude session owns), and every item is designed and queued as
+   early as it can be, so a limit pauses only Claude's own jobs (`build-core`, "Rules"). Claude agents never edit code, not even one line: they triage, design, write
    **work orders** precise enough for a small-context model with no compiler, review its diffs and send correction
    orders. An order it can't get right in 2 runs (the order and one correction) is filed as an issue for a later build,
    never finished by Claude (rule 8, "One pass, no loops"). Claude still writes docs,

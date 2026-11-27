@@ -65,7 +65,10 @@ personal data, secrets or `FIL.n` keys.
 ## Running
 
 - 2026-11-12: nothing in the repository may change while an order runs. The wrapper puts back any other file that
-  changed (a roadmap edit was lost this way) and fails the order with exit 2.
+  changed (a roadmap edit was lost this way) and fails the order with exit 2. Since 2026-11-27 the exception is every
+  path `opencode.json` refuses the coder (docs, `.claude/`, the big Markdown files): the wrapper leaves those alone.
+- 2026-11-27: build orders go through the coder worker (`queue-orders.ps1`), which no Claude session owns, so a usage
+  limit doesn't stop them. Queue each item as soon as its orders exist.
 - 2026-11-14: OpenCode waits on its standard input for more of the message. Started from inside another shell's
   pipeline it never sends a request and times out with an empty log. `run-orders.ps1` gives each run an empty input;
   run a single order from the PowerShell tool directly.
