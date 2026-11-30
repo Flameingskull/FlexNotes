@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -22,6 +23,10 @@ import androidx.compose.ui.test.swipeDown
 import com.fitlens.companion.ui.design.GlassOutlinedButton
 import com.fitlens.companion.R
 import com.fitlens.companion.data.Dates
+import com.fitlens.companion.data.BodyPart
+import com.fitlens.companion.data.MRecord
+import com.fitlens.companion.data.Snapshot
+import com.fitlens.companion.data.Sources
 import com.fitlens.companion.data.InjectionSite
 import com.fitlens.companion.data.InjectionSites
 import com.fitlens.companion.data.MedSchedules
@@ -31,6 +36,7 @@ import com.fitlens.companion.ui.design.rememberDirty
 import com.fitlens.companion.ui.design.sheetMayClose
 import com.fitlens.companion.ui.design.SetCommentSheet
 import com.fitlens.companion.ui.SymptomSheet
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -321,6 +327,71 @@ class SheetGuardTest : FunctionTest() {
         val due = MedSchedules.dueOn(med.medPlan, LongHistoryFixture.END).first { it.dose.medication == LongHistoryFixture.SEMAGLUTIDE }
         openScreen(med) { snap -> SiteHost { close -> DueDoseSheet(snap, due, close) } }
         assertShows(app.getString(R.string.md_change_amount))
+        tapOutside()
+        assertShows(GUARD_CLOSED)
+    }
+
+    /** The fixture's medications with [extra] added to the records, as the Store publishes them after another write. */
+    private fun medicationsWith(extra: MRecord): Snapshot {
+        val base = LongHistoryFixture.snapshot()
+        val meds = base.body.medications
+        val body = BodyPart(meds.rawDefs, meds.allRecords + extra, "kg", forMedications = true, plan = meds.plan)
+        return Snapshot(base.library, base.setPart, base.notes, body, base.photoPart, "kg", java.io.File("photos"))
+    }
+
+    @Test
+    fun aDueDoseFollowsANewSuggestionAndStillClosesWhenNothingWasPicked() {
+        val med = LongHistoryFixture.snapshot().medicationView
+        val due = MedSchedules.dueOn(med.medPlan, LongHistoryFixture.END).first { it.dose.medication == LongHistoryFixture.SEMAGLUTIDE }
+        val first = InjectionSites.suggest(med.records, LongHistoryFixture.SEMAGLUTIDE)
+        val moved = medicationsWith(MRecord(9_001L, LongHistoryFixture.SEMAGLUTIDE, "mg", LongHistoryFixture.END, "09:00:00", 0.5, null, Sources.FLEXNOTES, site = first.key))
+        val next = InjectionSites.suggest(moved.medicationView.records, LongHistoryFixture.SEMAGLUTIDE)
+        assertTrue("The suggestion should move to another site", next != first)
+        openScreen(med) { snap -> SiteHost { close -> DueDoseSheet(snap, due, close) } }
+        show(moved)
+        compose.onAllNodes(hasClickAction() and hasContentDescription(siteName(app.resources, next), substring = true))[0].assertIsSelected()
+        tapOutside()
+        assertShows(GUARD_CLOSED)
+    }
+
+    @Test
+    fun aPickedSiteStaysWhenTheSuggestionMovesAndIsTheSiteTakenRecords() {
+        val med = LongHistoryFixture.snapshot().medicationView
+        val due = MedSchedules.dueOn(med.medPlan, LongHistoryFixture.END).first { it.dose.medication == LongHistoryFixture.SEMAGLUTIDE }
+        val first = InjectionSites.suggest(med.records, LongHistoryFixture.SEMAGLUTIDE)
+        val moved = medicationsWith(MRecord(9_002L, LongHistoryFixture.SEMAGLUTIDE, "mg", LongHistoryFixture.END, "09:00:00", 0.5, null, Sources.FLEXNOTES, site = first.key))
+        val next = InjectionSites.suggest(moved.medicationView.records, LongHistoryFixture.SEMAGLUTIDE)
+        val picked = InjectionSite.entries.first { it != first && it != next }
+        openScreen(med) { snap -> SiteHost { close -> DueDoseSheet(snap, due, close) } }
+        tap(siteName(app.resources, picked), substring = true)
+        show(moved)
+        compose.onAllNodes(hasClickAction() and hasContentDescription(siteName(app.resources, picked), substring = true))[0].assertIsSelected()
+        tapOutside()
+        assertShows(app.getString(R.string.md_change_amount))
+        assertNotShows(GUARD_CLOSED)
+        tap(app.getString(R.string.md_take))
+        assertTrue(awaitAppScopeJobs())
+        assertShows(GUARD_CLOSED)
+        val taken = stored().body.allRecords.filter { it.name == LongHistoryFixture.SEMAGLUTIDE }
+        assertEquals(listOf(picked.key), taken.map { it.site })
+    }
+
+    @Test
+    fun shareWorkoutClosesOnATapOutsideWhenNothingChanged() {
+        openScreen(LongHistoryFixture.snapshot()) { snap ->
+            SiteHost { close -> ShareWorkoutSheet(snap, LongHistoryFixture.END, close) }
+        }
+        assertShows(app.getString(R.string.wk_share_title))
+        tapOutside()
+        assertShows(GUARD_CLOSED)
+    }
+
+    @Test
+    fun copyPreviousWorkoutClosesOnATapOutsideWhenNothingWasPicked() {
+        openScreen(LongHistoryFixture.snapshot()) { snap ->
+            SiteHost { close -> CopyPreviousWorkoutSheet(snap, LongHistoryFixture.END, close) }
+        }
+        assertShows(app.getString(R.string.wk_copy_previous_title))
         tapOutside()
         assertShows(GUARD_CLOSED)
     }

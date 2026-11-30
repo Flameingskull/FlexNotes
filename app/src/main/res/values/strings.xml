@@ -2067,10 +2067,8 @@
     <string name="lr_photos_summary">A reminder to take progress photos</string>
     <string name="lr_workout_summary">A reminder on the days you train, naming the workout day that comes next</string>
     <string name="lr_time">Time</string>
-    <string name="lr_days">Days</string>
-    <string name="lr_days_title">Days for the %1$s</string>
-    <string name="lr_needs_on">Switch the reminder on first</string>
     <string name="lr_no_days">Pick at least one day, or the reminder never comes</string>
+    <string name="lr_no_start">Pick a start date, or the reminder never comes</string>
     <string name="lr_no_days_value">No days</string>
     <string name="lr_every_day">Every day</string>
     <string name="lr_weekdays">Weekdays</string>

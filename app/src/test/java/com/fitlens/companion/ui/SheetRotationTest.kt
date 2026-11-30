@@ -218,5 +218,20 @@ class SheetRotationTest : FunctionTest() {
         assertFieldHolds("150")
     }
 
+    @Test
+    fun aPhotoCommentKeepsItsTextWhenThePhoneTurns() {
+        openTurnable { snap -> PhotoViewerScreen(snap, nav, snap.datedPhotos.map { it.id }, 0) }
+        tap(app.getString(R.string.pv_add_comment))
+        assertShows(app.getString(R.string.pv_comment_title))
+        replaceText("Leaner at the waist")
+        assertFieldHolds("Leaner at the waist")
+        turnPhone()
+        assertShows(app.getString(R.string.pv_comment_title))
+        assertFieldHolds("Leaner at the waist")
+        tapOutside()
+        assertShows(app.getString(R.string.pv_comment_title))
+        assertFieldHolds("Leaner at the waist")
+    }
+
     // END OF TESTS
 }

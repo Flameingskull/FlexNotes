@@ -336,9 +336,11 @@ internal fun DueDoseSheet(snap: Snapshot, due: DueDose, onDismiss: () -> Unit, e
     val suggested = remember(snap.bodyKey, due.dose.medication) {
         InjectionSites.suggest(snap.medicationView.records, due.dose.medication)
     }
-    var site by rememberSaveable(taken?.id) { mutableStateOf(if (taken != null) InjectionSite.of(taken.site) else suggested) }
+    // Only the person's own pick is held: until they tap a site the sheet follows the current suggestion (#384).
+    var pickedSite by rememberSaveable(taken?.id) { mutableStateOf<InjectionSite?>(null) }
+    val site = pickedSite ?: if (taken != null) InjectionSite.of(taken.site) else suggested
     // A site picked before Taken keeps the sheet open on a tap outside, a drag or Back (#384). Once taken, a pick saves at once.
-    val unsaved = taken == null && injected && site != suggested
+    val unsaved = taken == null && injected && pickedSite != null && pickedSite != suggested
     if (changing) {
         DoseChangeSheet(snap, due, onDismiss)
         return
@@ -392,7 +394,7 @@ internal fun DueDoseSheet(snap: Snapshot, due: DueDose, onDismiss: () -> Unit, e
             if (injected) {
                 // Before taking it, the site to record; once taken, a tap moves it there at once.
                 SitePicker(snap, due.dose.medication, site) { picked ->
-                    site = picked
+                    pickedSite = picked
                     if (taken != null) AppScope.scope.launch { MedExtras.setSite(taken.id, picked) }
                 }
             }

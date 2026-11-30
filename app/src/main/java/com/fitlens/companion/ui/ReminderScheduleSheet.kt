@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -116,7 +117,7 @@ private fun ScheduleFields(kind: LogKind, draft: LogReminder, weekStart: Int, sn
     QuietRows(kind, draft, snap, change)
     val next = LogReminders.upcoming(draft, Dates.nowDateTime())
     when {
-        !draft.schedulable -> SettingsNote(stringResource(R.string.lr_no_days), error = true)
+        !draft.schedulable -> SettingsNote(stringResource(cantRingReason(draft) ?: R.string.lr_no_days), error = true)
         !draft.on -> Unit
         next.isEmpty() -> SettingsNote(stringResource(R.string.lr_next_none))
         else -> SettingsNote(stringResource(R.string.lr_next, next.joinToString(", ") { Dates.day(it.toLocalDate().format(Dates.ISO)) }))
@@ -187,11 +188,18 @@ private fun WeekdayChips(draft: LogReminder, weekStart: Int, change: (LogReminde
 /** A whole number from 1 to [max] with − and + (how many days or weeks, or the day of the month). */
 @Composable
 private fun EveryStepper(label: String, value: Int, max: Int, onValue: (Int) -> Unit) {
+    // The field keeps its own text, so it can be emptied to type a new number. A blank or 0 changes nothing, and the
+    // stored number comes back when the field loses focus.
+    var text by rememberSaveable(value) { mutableStateOf(value.toString()) }
     StepperField(
         label = label,
-        value = value.toString(),
-        onValue = { t -> t.filter { it.isDigit() }.take(3).toIntOrNull()?.let { onValue(it.coerceIn(1, max)) } },
+        value = text,
+        onValue = { t ->
+            text = t.filter { it.isDigit() }.take(3)
+            text.toIntOrNull()?.takeIf { it >= 1 }?.let { onValue(it.coerceAtMost(max)) }
+        },
         onStep = { step -> onValue((value + step).coerceIn(1, max)) },
+        modifier = Modifier.onFocusChanged { if (!it.hasFocus) text = value.toString() },
         keyboard = KeyboardType.Number
     )
 }
@@ -234,7 +242,10 @@ private fun QuietRows(kind: LogKind, draft: LogReminder, snap: Snapshot?, change
     val picks = snap?.let { LogReminders.measuresFor(it, draft) }.orEmpty()
     if (kind == LogKind.MEASUREMENTS) {
         val choices = snap?.let { LogReminders.measureChoices(it) }.orEmpty()
-        MeasurePicks(choices, picks) { change(draft.copy(measures = it)) }
+        // A stored pick the Body tracker doesn't show now (switched off, say) stays stored, so it counts again once back.
+        MeasurePicks(choices, picks) { shown ->
+            change(draft.copy(measures = shown + draft.measures.filterNot { m -> choices.any { it.equals(m, ignoreCase = true) } }))
+        }
     }
     val canQuiet = kind != LogKind.MEASUREMENTS || picks.isNotEmpty()
     SettingsSwitchRow(
@@ -254,7 +265,7 @@ private fun MeasurePicks(choices: List<String>, picks: List<String>, onPicks: (L
         choices.forEach { name ->
             FitFilterChip(
                 selected = name in picks,
-                // Built from the picks still shown, so one deleted or renamed meanwhile is dropped on the next change.
+                // The picks shown, with this one added or taken out; QuietRows keeps any stored pick not shown now.
                 onClick = { onPicks(if (name in picks) picks - name else picks + name) },
                 label = { Text(name) }
             )
@@ -292,9 +303,24 @@ internal fun scheduleText(ctx: Context, r: LogReminder, weekStart: Int, snap: Sn
     val repeats = when (r.pattern) {
         LogPattern.WEEKDAYS -> daysText(res, r.days, weekStart)
         LogPattern.EVERY_DAYS -> res.getQuantityString(R.plurals.lr_sum_days, r.every, r.every)
-        LogPattern.EVERY_WEEKS -> res.getQuantityString(R.plurals.lr_sum_weeks, r.every, r.every, daysText(res, r.days, weekStart))
+        // Named day by day: "Every 2 weeks on Every day" doesn't read. On set days keeps "Every day" and "Weekdays".
+        LogPattern.EVERY_WEEKS -> res.getQuantityString(
+            R.plurals.lr_sum_weeks, r.every, r.every,
+            if (r.days.isEmpty()) res.getString(R.string.lr_no_days_value) else MedSchedules.weekOrder(weekStart)
+                .filter { it in r.days }.joinToString(", ") { MedSchedules.weekdayShort(it) }
+        )
         LogPattern.MONTH_DAY -> res.getString(R.string.lr_sum_month, r.monthDay)
     }
     val picks = snap?.let { LogReminders.measuresFor(it, r) }.orEmpty()
     return "${Dates.time(ctx, r.time)} · $repeats" + (if (picks.isEmpty()) "" else " · " + picks.joinToString(", "))
+}
+
+/**
+ * Why [r] can't ring, as a string id, or null when it can ([LogReminder.schedulable]): a weekday pattern with no days
+ * asks for a day, anything else for a start date (#392). Settings › Reminders and the sheet both say it.
+ */
+internal fun cantRingReason(r: LogReminder): Int? = when {
+    r.schedulable -> null
+    r.days.isEmpty() && (r.pattern == LogPattern.WEEKDAYS || r.pattern == LogPattern.EVERY_WEEKS) -> R.string.lr_no_days
+    else -> R.string.lr_no_start
 }

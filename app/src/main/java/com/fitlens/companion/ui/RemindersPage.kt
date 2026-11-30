@@ -2,52 +2,33 @@
 
 package com.fitlens.companion.ui
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.res.Resources
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings as AndroidSettings
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.fitlens.companion.R
-import com.fitlens.companion.data.Dates
 import com.fitlens.companion.data.LogKind
 import com.fitlens.companion.data.LogReminder
 import com.fitlens.companion.data.LogReminderSet
 import com.fitlens.companion.data.LogReminders
-import com.fitlens.companion.data.ExactAlarms
 import com.fitlens.companion.data.MedSchedules
 import com.fitlens.companion.data.Settings
-import com.fitlens.companion.ui.design.FitSheet
 import com.fitlens.companion.ui.design.SettingsActionRow
 import com.fitlens.companion.ui.design.SettingsGroup
 import com.fitlens.companion.ui.design.SettingsNote
 import com.fitlens.companion.ui.design.SettingsSwitchRow
-import java.util.Locale
-import com.fitlens.companion.ui.design.FitFilterChip
-import com.fitlens.companion.ui.design.FitTextButton
 
 /**
  * Settings › Reminders (#219): a reminder to weigh in, take measurements, take progress photos and train, each
- * switched on with its own time and weekdays (asking for notifications when one is switched on). Each change sets
- * the next reminder again. Medication reminders keep their own page.
+ * switched on here (asking for notifications when one is switched on) and scheduled in its schedule sheet
+ * ([ReminderScheduleSheet]): a time, how it repeats, a start date and staying quiet. Each change sets the next
+ * reminder again. Medication reminders keep their own page.
  */
 @Composable
 internal fun RemindersPage() {
@@ -74,9 +55,8 @@ internal fun RemindersPage() {
         SettingsActionRow(
             stringResource(R.string.lr_schedule),
             value = scheduleText(ctx, r, prefs.weekStart),
-            // Only a weekday pattern has days to pick (#392).
-            warning = if (r.on && r.days.isEmpty() && (r.pattern == com.fitlens.companion.data.LogPattern.WEEKDAYS ||
-                    r.pattern == com.fitlens.companion.data.LogPattern.EVERY_WEEKS)) stringResource(R.string.lr_no_days) else null,
+            // Why an on reminder can't ring, in the same words as its sheet (#392).
+            warning = if (r.on) cantRingReason(r)?.let { stringResource(it) } else null,
             sheetOpen = schedFor == r.kind.key
         ) { schedFor = r.kind.key }
     }
