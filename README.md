@@ -28,15 +28,16 @@ progress photo to that day's workout and measurements. **It is now a workout log
 workouts the way FitNotes does, and adds what FitNotes can't: photos, progress videos, PDF reports, custom metrics,
 medications and training load.
 
-- **Today (version 1.0.201):** a full workout logger, body tracker, photo journal and medication log, described under
-  [What it does](#what-it-does). The latest change is **Which way is good?** for body measurements: each one can be set
-  to "Up is good", "Down is good", "A specific value" or "Neither", and every green and red for it follows your choice.
+- **Today (version 1.0.206):** a full workout logger, body tracker, photo journal and medication log, described under
+  [What it does](#what-it-does). The latest changes are **reminder schedules** (every few days, every few weeks or
+  monthly, set from Photos, the Body tracker or Settings) and sheets that keep what you entered when the phone turns
+  or a tap lands outside them.
 - **FitNotes is the guide.** Any screen that does what a FitNotes screen does is made to feel familiar, so moving
   across is easy.
 - **FitNotes stays supported as an import source**, during first-run setup or any time from Settings. Imports always
   merge and never overwrite FlexNotes data. There is no export back to FitNotes.
-- **Next:** a check of every screen on a real phone at large font sizes, then more checks that each function works.
-  The plan is `docs/plans/2026-10-24-roadmap.md`. Other ideas are on the
+- **Next:** running the real app on an emulator in every build, so taps, drags and Back are tested as a person uses
+  them, then rest timer fixes and a check of every screen on a real phone at large font sizes. The plan is `docs/plans/2026-10-24-roadmap.md`. Other ideas are on the
   [feature request list](https://github.com/Flameingskull/FlexNotes/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
   Each release's notes say what changed.
 
@@ -80,6 +81,8 @@ medications and training load.
   **Settings**. Each opens on top of the log, and Back returns you to it.
 - Rotating the phone, or Android closing FlexNotes in the background, keeps your place, your open sheets and anything
   you've typed but not saved.
+- A sheet holding something you typed, ticked or chose but haven't saved doesn't close on a stray tap outside, a drag
+  down or Back. Its own buttons still close it, and a sheet with nothing changed closes as before.
 - Screens with nothing to show say so and offer one way forward. With Android's **Remove animations** on, screens
   change at once.
 
@@ -171,9 +174,12 @@ medications and training load.
   value to change or delete it, including values imported from FitNotes.
 - **Which way is good?** Open any measurement and tap the line under its figures. Choose Up is good, Down is good, A
   specific value (with your target) or Neither. The Track row, History, the day log, graph points and bars, the Change
-  and per-week figures, the trend readout and Photo Compare all follow that choice. A new setting, **Colour changes with
-  no goal**, picks between rise green and fall red (the default) and plain with no green or red. Every change keeps its
-  arrow and signed number, so colour is never the only signal.
+  and per-week figures, the trend readout and Photo Compare all follow that choice. **Colour changes with no goal**
+  picks between rise green and fall red (the default) and plain with no green or red, and **Compare a body value with**
+  measures each change from the last value on an earlier day (the default) or the value just before it. Every change
+  keeps its arrow and signed number, so colour is never the only signal.
+- **Quick entry.** The body value sheet can go full screen (the arrow by its title, or drag up), or always open that
+  way if you choose. **Save and add another** keeps it open for the next measurement.
 - **Measurements.** The pencil edits measurements: an on/off switch, unit and goal for each, the standard set
   (bodyweight and eight tape measurements) and your own. **Reorder** sets the order every screen uses.
 - **Body fat.** Enter it by hand, or tap **Calculate from measurements** (US Navy method from height, neck, waist and,
@@ -235,8 +241,11 @@ medications and training load.
   and workouts from other apps (as cardio sets). It syncs when FlexNotes opens, on **Sync now**, and hourly if you
   allow it. **Older data** reads beyond the last 30 days once you ask. Values you type are never replaced. You can
   switch on writing bodyweight, body fat and workouts back.
-- **Logging reminders.** Settings › Reminders has reminders to weigh in, measure, take photos and train, each at your
-  own time and days, and quiet when that day is already done.
+- **Logging reminders.** Reminders to weigh in, measure, take photos and train, each at your own time. A schedule
+  repeats on set weekdays, every few days, every few weeks or monthly, from a start date, and shows its next dates
+  ("Next: Sun 6 Dec, Sun 20 Dec"). Set it in **Settings › Reminders**, from **Photos › ⋮** or from the Body tracker's
+  **⋮**. Each can stay quiet when that day is already logged (for measurements, the ones you pick). A reminder missed
+  while the phone was off arrives when it starts again, up to 12 hours late.
 - **Widget.** **FlexNotes today** lists today's doses with **Taken**, as-needed medications with **Take**, and today's
   workout.
 
@@ -328,9 +337,11 @@ The rules are also documented in the code (`data/Workouts.kt`).
   can't pull data out of FitNotes or make it create a backup. Folder sync is the closest Android allows. If you edit or
   delete an already imported set in FitNotes, the next import adds the changed version as a new set.
 - Background backups follow Android's battery rules, so a scheduled backup can run a few hours late.
-- Known issues in the current release are listed in its release notes. Today they are small ones in the "Which way is
-  good?" colours ([#371](https://github.com/Flameingskull/FlexNotes/issues/371),
-  [#372](https://github.com/Flameingskull/FlexNotes/issues/372)).
+- Known issues in the current release are listed in its release notes. Today they include a few sheets that can still
+  lose input on a turn or a tap outside ([#395](https://github.com/Flameingskull/FlexNotes/issues/395),
+  [#396](https://github.com/Flameingskull/FlexNotes/issues/396)) and the rest timer's length after a change
+  ([#338](https://github.com/Flameingskull/FlexNotes/issues/338),
+  [#339](https://github.com/Flameingskull/FlexNotes/issues/339)).
 
 ---
 

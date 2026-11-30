@@ -6,7 +6,8 @@
 > Build gate 1.0.200, fix rounds 1 and 2 re-checked: the findings below and the rows they touch. CI on the round-1 tree compiled and passed 739 of 741 tests; CI on the round-2 tree (c4e8a86) passed 740 of 741, including every #330 test; the one failure is the known WholeScreen320Test.librarySearch (#349).
 > Build gate 1.0.202: 3 functions checked in this ledger (#370, #371; working tree over 3589faf, before CI ran the tests named). 20 functions across body, analysis, photos and calendar-shell.
 > Build gate 1.0.204: 2 functions checked (#334, CaloriesSheet and ReadinessSheet; working tree over 8a66dc5). CI on these files (draft PR #380) compiled and SheetGuardTest passed.
-> Results: 16 Verified, 11 Read OK, 3 Defect, 2 Risk, 2 Improve, 1 Not checked.
+> Build gate 1.0.206: 3 functions checked in this ledger (#381 sheets kept on a turn; the pack's diffs over f35add9, before CI ran the tests named). 16 functions across analysis, calendar-shell and tests.
+> Results: 17 Verified, 12 Read OK, 3 Defect, 2 Risk, 2 Improve, 1 Not checked.
 
 `Verified` here names a test. A green release is what confirms it.
 
@@ -24,6 +25,7 @@
 | ui/ShareImages.kt | No (build gate: changed functions only) |
 | ui/CaloriesCard.kt | No (build gate: changed functions only) |
 | ui/ReadinessViews.kt | No (build gate: changed functions only) |
+| ui/AnalysisTabs.kt | No (build gate: changed functions only) |
 
 ## Functions
 
@@ -66,6 +68,8 @@
 
 | Function, class or concern | Check | Where | Result | Evidence | Issue |
 | --- | --- | --- | --- | --- | --- |
-| CaloriesSheet: dirty | Data safety | CaloriesCard.kt:223, :246 | Read OK | The four fields in Intake.Kind order. `typed` is remember(date) and never re-filled, so Health Connect totals arriving after the first frame can't make an untouched sheet look unsaved. Clear and Save close through write() | #334 |
+| CaloriesSheet: dirty | Data safety | CaloriesCard.kt:223, :239 | Read OK | The four fields in Intake.Kind order. Build gate 1.0.206: `typed` is now rememberSaveable(date) (row below) and still never re-filled, so Health Connect totals arriving after the first frame can't make an untouched sheet look unsaved; rememberDirty's start is saveable too, so a turn keeps both. Clear and Save close through write() | #334 |
+| CaloriesSheet: typed intake kept on a turn | Android lifecycle | CaloriesCard.kt:223-237 | Verified | Build gate 1.0.206. listSaver of Strings: a "typed" marker, then name and text pairs. Restore walks i = 1, 3, ... below size - 1, so ["typed", K1, V1, K2, V2] gives both pairs and ["typed"] an empty map (the marker stops an empty map saving as null and being re-filled from the totals); an unknown kind name is skipped. Host flag is state.saved("caloriesSheet") (DayScreen.kt:139). SheetRotationTest.caloriesKeepTheTypedAmountWhenThePhoneTurns types 2400 in the first field (blank on the fixture, which logs no intake), turns, asserts it, taps outside and asserts it again | #381 |
+| AnalysisGoalsTab: an open goal editor kept on a turn | Android lifecycle | AnalysisTabs.kt:98; GoalsTab.kt:191-194 | Read OK | Build gate 1.0.206. GoalSaver saves id, exerciseId, kind, target, sortOrder (Long, Long, Int, Double, Int: Bundle-safe, casts match ExerciseGoal) and null as an empty list, which listSaver saves as null and mutableStateSaver restores as null. The tab and addingGoal are saveable (AnalysisScreen.kt:66, :76), so the Goals tab and its editor come back. No test turns Analysis › Goals: the shared saver is driven through GoalsTab by SheetRotationTest.anExercisesGoalEditorStaysOpenWithItsTargetWhenThePhoneTurns | #381 |
 | ReadinessSheet: dirty | Data safety | ReadinessViews.kt:257 | Read OK | `typed.toMap() != saved`: compared with what is stored, not with first sight, a different rule from rememberDirty but the same result here, since typed starts as a copy of saved and both survive rotation (#316). Ratings are whole steps, so exact Double equality holds | #334 |
 | Stored times read the system clock | Dates and time | CaloriesCard.kt:230; ReadinessViews.kt:241 | Risk | Already there. Intake and check-in records take `LocalTime.now()`, not the app clock (Dates.clockSource), so a test on a fixed clock stores the real time of day and a clock-seam test can't cover them. Siblings: MedicationToday.kt:188, :280, :379 (LocalDateTime.now, LocalTime.now), MedicationExtras.kt:471 (LocalDate.now), WorkoutTools.kt:194. Fix: Dates.nowDateTime().toLocalTime() and Dates.todayDate() at each. Test: save CaloriesSheet under LongHistoryFixture.clock and assert the stored record's time is the fixture's. Size S | #383 |

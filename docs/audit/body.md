@@ -6,7 +6,8 @@
 > Fix rounds 1 and 2 (1.0.200): 8 rows re-checked or added.
 > Build gate 1.0.202: 16 functions checked (#370 one rule value and one read, #371 equal distance, #372 the previous value; working tree over 3589faf, before CI ran the tests named).
 > Build gate 1.0.204: 38 functions checked (#334 sheets keep typed values, #331 body value sheet full screen; working tree over 8a66dc5). CI on the same files (draft PR #380) ran the tests named before the LayoutChecks correction: all passed except the 4 in BodyEntrySheetLayoutTest; those are not yet rerun.
-> Results: 42 Proved, 29 Read OK, 4 Fails, 2 Gap, 3 Not checked.
+> Build gate 1.0.206: 3 functions checked (#392 the reminders from the ⋮ menu, #381 the body fat calculator when the phone turns; working tree over f35add9, before CI ran the tests named).
+> Results: 44 Proved, 29 Read OK, 4 Fails, 2 Gap, 3 Not checked.
 
 `Proved` here names a test that drives the function. A green release is what confirms it.
 
@@ -15,7 +16,7 @@
 | File | Read in full |
 | --- | --- |
 | ui/MeasurementGoals.kt | Yes |
-| ui/BodyScreen.kt | No (build gate: changed functions only; `MeasurementListRow`, `BodyHistoryAll`, `BodyGraphPane`, `StatsBlock` and `BodyHistoryPane` read in full) |
+| ui/BodyScreen.kt | No (build gate: changed functions only; `MeasurementListRow`, `BodyHistoryAll`, `BodyGraphPane`, `StatsBlock` and `BodyHistoryPane` read in full; 1.0.206: the top bar ⋮ menu and sheets of `BodyTracker`) |
 | ui/BodyMeasurementScreen.kt | No (build gate: changed functions only; the top bar menu, Track tab and sheets read in full) |
 | ui/MeasurementSheets.kt | Yes |
 | ui/design/Sheets.kt | No (build gate: changed functions only; `KeepScrollInSheet`, `rememberDirty`, `sheetMayClose`, `FitSheet`, `ConfirmSheet` and `SearchablePicker` read in full) |
@@ -76,7 +77,7 @@
 | FitSheet: Cancel and Save with text typed | Both still close | Sheets.kt:196, :214 | Proved | SheetGuardTest.cancelClosesEvenWithTypedText, saveClosesWithTypedText; Cancel calls `onDismiss` directly, not through the guard | #334 |
 | Reference range sheet keeps a typed number | Tap outside leaves it open with the number | LabResults.kt:82, :88 | Proved | SheetGuardTest.theReferenceRangeKeepsItsNumberOnATapOutside | #334 |
 | Goal sheet keeps a changed answer | Tap outside, drag and Back don't drop a changed direction, target, Plain or compare-with choice | MeasurementGoals.kt:176, :182 | Read OK | `rememberDirty(type, text.trim(), plain, fromDay)`, all `rememberSaveable`. No test taps outside it | #334 |
-| Body fat calculator keeps typed measurements | Stays open while any is typed | BodyFatSheet.kt:105 | Read OK | `typed.values.any { it.isNotBlank() }`. Already there, not this build: `typed` is `remember` (BodyFatSheet.kt:48), so turning the phone drops the typed measurements | #334 |
+| Body fat calculator keeps typed measurements | Stays open while any is typed, and keeps them when the phone turns | BodyFatSheet.kt:51-63, :125 | Proved | `typed.values.any { it.isNotBlank() }` as `dirty`. Build gate 1.0.206 (#381): `typed` is now `rememberSaveable` with a list saver (a "typed" marker, then name and value pairs; an unknown name is skipped on restore), and both hosts save `calculating` (BodyMeasurementScreen.kt:103, MeasurementSheets.kt:90). SheetRotationTest.theBodyFatCalculatorKeepsATypedValueWhenThePhoneTurns types 181, turns, taps outside, and the value and sheet stay | #334, #381 |
 | Body value sheet keeps a typed value or comment | Tap outside, drag and Back leave it open | MeasurementSheets.kt:94-99, :191 | Read OK | Value and comment are in the draft for a new value. No test taps outside the body value sheet itself | #334 |
 | Body value sheet keeps a typed measurement name | A new name typed in the Measurement field is kept on a tap outside, drag or Back | MeasurementSheets.kt:94-99, :199-202 | Fails | This build. `name` isn't in `rememberDirty(value, comment, …)`. Steps: Body tracker, +, clear the Measurement field, type "Neck", tap outside: the sheet closes and "Neck" is lost. Same for a new medication name typed on Medications. Fix: add `name.trim()` to the draft (a chip tap then also counts as a choice to keep) | #334 |
 | Body value sheet with a body fat estimate filled in | Nothing typed: a tap outside closes it as before | MeasurementSheets.kt:94, :113-130 | Fails | This build. The draft's starting point is taken at first composition, when `value` is ""; the `LaunchedEffect` then writes the estimate into `value` and `comment`, so the sheet reads as unsaved before the person touches it. Steps: with neck, waist and height logged, open Log value on Body fat (or tap its chip): the estimate appears, and a tap outside, a drag or Back no longer close it; only Cancel does. Fix: leave value and comment out of the draft while they equal `seeded` | #334 |
@@ -106,3 +107,5 @@
 | LayoutChecks treats a read-only field as a text field | A read-only field's own node is exempt from overlapping its label, as an editable one is; nothing else exempted | LayoutChecks.kt:193-198 (test code) | Read OK | `isTextField()` now also accepts a node with `SemanticsProperties.EditableText` (imported at :6). The exemption still needs the field to span the other text horizontally (:103-104), so a value running into a neighbouring field is still caught. It widens the check for every whole-screen test, so a real overlap across a read-only field's width would now pass; acceptable, the same rule editable fields have | #331 |
 | FitSheet without expandable | Looks and works as before | Sheets.kt:152-153, :167-173, :225-230 | Read OK | The gesture returns at once, the title row has the old padding, the buttons stay in a Row | #334 |
 | A message from Save and add another while the sheet is open | "Enter a number" and the medication refusals are seen | MeasurementSheets.kt:136, :143, :149 | Not checked | `UiEvents.show` posts to the screen's snackbar, which may sit under the modal sheet's window. Already there for Save; Save and add another makes it more common. Needs a device | #331 |
+| Body tracker ⋮ › Measurements reminder (#392) | Opens that reminder's schedule sheet, with the measurement picks; saved as Settings › Reminders shows it | BodyScreen.kt:172-176, :265 | Proved | Only on the Body tracker, not Medications; open state saved by kind key. ReminderScheduleSheetTest.bodyTrackerMenuSetsTheThirtyFirstWhichShorterMonthsMoveToTheirLastDay: Monthly, + to the 31st, "Next: Sat 31 Oct, Mon 30 Nov, Thu 31 Dec", saved; the weigh-in reminder left off | #392 |
+| Body tracker ⋮ › Weigh-in reminder (#392) | Opens the weigh-in reminder's sheet | BodyScreen.kt:174, :265 | Read OK | Same path with `LogKind.WEIGH_IN`; no test opens it from the menu | #392 |

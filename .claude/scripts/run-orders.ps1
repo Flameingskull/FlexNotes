@@ -200,6 +200,9 @@ try {
                 $line = $_ -replace '\([^)]*\)', ''
                 if ($line -match '^\s*-?\s*\[ \]') { $true }
                 elseif ($line -match '^\s*-?\s*\[[xX]\]') { $false }   # a ticked box is a yes, whatever its words say
+                # An item answered at its end ("No import added; nothing else changed - yes") is judged by that answer,
+                # not by a "No" that starts the item's own words (1.0.206, 392-gate2).
+                elseif ($line -match '(?i)\s[-–—]\s*(yes|no)\b[.!]?\s*$') { $Matches[1] -eq 'no' }
                 elseif ($line -match ':\s*([^:]*)$') { $Matches[1].Trim() -match '(?i)^no\b' }
                 else { $line -match '(?i)(^\W*no\b|\bno[,.]?\s*$)' }
             })

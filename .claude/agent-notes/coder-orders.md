@@ -72,3 +72,15 @@ personal data, secrets or `FIL.n` keys.
 - 2026-11-14: OpenCode waits on its standard input for more of the message. Started from inside another shell's
   pipeline it never sends a request and times out with an empty log. `run-orders.ps1` gives each run an empty input;
   run a single order from the PowerShell tool directly.
+- 2026-11-29: when a new state var would share a lambda parameter's name (`{ picked -> ... }`), name the var
+  differently (`pickedSite`) so `x = x` never appears.
+- 2026-11-29: to change a screen's data mid-test, build the new `Snapshot` in a private helper (internal parts, as
+  `LogRemindersTest.kt:222`) and pass it to `show(...)`; give the helper its own order.
+- 2026-11-29: to type into a `StepperField` in a test, select it with `hasSetTextAction() and hasContentDescription(label)`:
+  its − and + buttons have descriptions that contain the label.
+- 2026-11-30: an order that adds a test at `// END OF TESTS` with that marker alone as its find can replace the test
+  above it (384-gate6 deleted one). Put the previous test's last lines and closing brace in both the find and the
+  replacement, and say in Don't that every existing test stays.
+- 2026-11-30: two orders tidying one import block in a row is fragile: the second's find assumed the first's exact
+  output, the first moved a line, and the coder then dropped a line outside the find instead of stopping
+  (392-gate17/18). Put an import cleanup in one order, or anchor the second order's find on lines the first can't touch.

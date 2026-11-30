@@ -8,7 +8,8 @@
 > Build gate 1.0.201: 4 functions checked (#349, the top bar title refitting; working tree over 3adada9, before CI ran the tests named).
 > Build gate 1.0.202: 2 functions checked (#371 equal distance from a specific value, in data/Models.kt; working tree over 3589faf, before CI ran the tests named).
 > Build gate 1.0.204: 1 function checked (#334, the Settings number sheet; working tree over 8a66dc5).
-> Results: 9 Proved, 11 Read OK, 0 Fails, 0 Gap, 1 Not checked.
+> Build gate 1.0.206: 7 functions checked (#381, sheets keep typed text when the phone turns: the calendar's filter, overview and share sheets and the Settings number sheet; working tree over f35add9, before CI ran the tests named).
+> Results: 11 Proved, 14 Read OK, 0 Fails, 1 Gap, 1 Not checked.
 
 ## Files
 
@@ -21,7 +22,8 @@
 | ui/CalendarScreen.kt | No (build gate: changed functions only; `CalendarScreen` and `DayCell` read in full) |
 | ui/design/TopBar.kt | No (build gate: changed functions only; `FitTopBar`, `iconsThatFit` and `FittedTitle` read in full) |
 | data/Models.kt | No (build gate: changed functions only; `MeasurementGoals` read in full) |
-| ui/design/SettingsRows.kt | No (build gate: changed functions only; `NumberEntrySheet` read in full) |
+| ui/design/SettingsRows.kt | No (build gate: changed functions only; `SettingsNumberRow` and `NumberEntrySheet` read in full) |
+| ui/CalendarFilter.kt | No (build gate: changed functions only; `CalendarFilterSheet` and `NumberPair` read in full) |
 
 ## Functions
 
@@ -47,4 +49,10 @@
 | Title starts again from full size when its room changes | Rotating, icons moving into the ⋮ menu, or the library's categories then search giving a different width: the title refits to the new room instead of staying shrunk | TopBar.kt:272 | Read OK | scale is remembered on constraints.maxWidth. The width comes from the bar's title slot (TopAppBar) or the remaining Row space beside the ▾ (weight, fill = false), never from the title's own size, so a reset can't loop. No test changes the room and reads the title's size |  |
 | Centred tab-screen titles | Still centred | TopBar.kt:114-118 | Read OK | The box wraps the text, so the Column's centring is unchanged. The ellipsis checks cover these screens; no test reads the position |  |
 | Library title with its ▾ switcher | The name shrinks or ellipsizes and the ▾ stays visible | TopBar.kt:122-128 | Read OK | weight(1f, fill = false) moved from the Text to the box, a direct Row child, so the arrow keeps its room. #325's library names are the known ellipses in WholeScreenTest |  |
-| Settings number sheet keeps a typed number | A changed number survives a tap outside, a drag and Back; Cancel and Save still close | SettingsRows.kt:387, :395 | Read OK | `rememberDirty(text.trim())` passed as `dirty`; the shared guard is proved in the body ledger (SheetGuardTest). No test opens this sheet. Already there, not this build: `text` is `remember`, so turning the phone puts the old number back (the dirty start point is saved, so it then reads as unchanged) | #334 |
+| Settings number sheet keeps a typed number | A changed number survives a tap outside, a drag and Back; Cancel and Save still close | SettingsRows.kt:388, :396 | Read OK | `rememberDirty(text.trim())` passed as `dirty`; the shared guard is proved in the body ledger (SheetGuardTest). 1.0.206: the tap outside is now driven, after a turn, by SheetRotationTest.aSettingsNumberKeepsItsSheetAndTextWhenThePhoneTurns; a drag and Back still aren't. The 1.0.204 note (a turn put the old number back) is resolved: `text` is `rememberSaveable` | #334 |
+| Settings number sheet across a turn | The sheet stays open with the typed number, and still refuses a tap outside | SettingsRows.kt:344, :387 | Proved | SheetRotationTest.aSettingsNumberKeepsItsSheetAndTextWhenThePhoneTurns: taps the value, types 42, turns, the field holds 42, a tap outside leaves it. `typing` and `text` are `rememberSaveable`; the dirty start point was already saved, so both survive together. Several rows on one page each keep their own flag (the registry restores same-position providers in order) | #381 |
+| Calendar filter keeps typed limits on a turn | Every field and pick kept | CalendarFilter.kt:105-114 | Proved | SheetRotationTest.theCalendarFilterKeepsATypedLimitWhenThePhoneTurns types into the first field (minimum weight) and asserts it after the turn. The other six fields, both picks and the open picker (`picking`) use the same `rememberSaveable`; each opening starts from the current filter, since the state leaves with the sheet | #381 |
+| Calendar filter sheet stays open on a turn | Opened from the Search icon or the filter bar, still open after the turn | CalendarScreen.kt:101, :226 | Read OK | `filtering` is `rememberSaveable`. No test turns the Calendar screen; the sheet alone is driven through a saved host flag | #381 |
+| Calendar filter: a tap outside, a drag or Back | Typed limits kept while unsaved, as every typed sheet (#334) | CalendarFilter.kt:128-135 | Gap | Already there: the `FitSheet` call passes no `dirty`, so any of the three closes it and drops what was typed. Steps: Calendar → Filter days → 100 in minimum weight → tap above the sheet: it closes and the limit is gone. Fix: `rememberDirty(exerciseId, categoryId, minW.trim(), maxW.trim(), minR.trim(), maxR.trim(), minD.trim(), minT.trim())` passed as `dirty`. Gate 1.0.206 finding F1 | #396 |
+| Calendar exercise overview on a turn | The overview sheet for the tapped exercise stays open | CalendarScreen.kt:102, :223 | Read OK | `overview` (a `Long?`) is `rememberSaveable`; `selected` was already. Not driven | #381 |
+| Calendar share day on a turn | The share sheet stays open with its ticks and options | CalendarScreen.kt:103, :224; WorkoutTools.kt:249-257 | Read OK | `sharing` is `rememberSaveable`; the sheet's ticks, options and photo are too. Not driven through the Calendar | #381 |

@@ -174,3 +174,8 @@ already states were removed.
   schedule sheet was held back (one correction left it without five imports). `MeasurementEntrySheet` has 5 call
   sites and is the Medications sheet too.
 - The launcher icon and branding art are the owner's, unedited (`branding/`): never redraw them.
+- 2026-11-29: a sheet that offers a suggestion (site, default) holds only the person's pick, null meaning "follow the
+  suggestion"; copying the suggestion into saved state makes it go stale when the data moves, and a dirty check then
+  reads it as a pick (gate F2, #384).
+- 2026-11-30: in a review, after any order that removes imports, grep the final file for each symbol whose import moved
+  or went (`stringResource` in 392-gate18); "nothing else changed" doesn't catch a line removed just outside the find.

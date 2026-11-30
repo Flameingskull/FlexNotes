@@ -1,20 +1,27 @@
-# FlexNotes 1.0.205
+# FlexNotes 1.0.206
 
 ## Overview
 
-This update makes your logging reminders more dependable. If your phone was off when a weigh-in, measurements, photo or workout reminder was due, it now arrives when the phone starts again, so a reminder isn't lost to a flat battery or a restart. It also lays the groundwork for reminder schedules beyond weekdays, which arrive in a later update.
+This update brings reminder schedules beyond weekdays. A weigh-in, measurements or progress photo reminder can now repeat every few days, every few weeks or on a day of the month, and you set it right where you use it: from Photos, the Body tracker or Settings. Sheets also hold on to what you entered: turning the phone no longer clears what you typed, and sheets where you only tick or choose things no longer close on a stray tap.
+
+## What's new
+
+- **Reminder schedules:** a reminder can repeat **On set days**, **Every few days**, **Every few weeks** or **Monthly**, from a start date you choose. For example, "Every 2 weeks on Sun" for progress photos. The sheet shows the next dates it will ring as real days, such as "Next: Sun 6 Dec, Sun 20 Dec".
+- **Set it where you use it:** open the schedule from **Photos › ⋮ › Progress photo reminder**, from the Body tracker's ⋮ menu (**Weigh-in reminder** and **Measurements reminder**), or from **Settings › Reminders**. All three show the same schedule.
+- **Choose when it stays quiet:** each reminder's schedule has **Stay quiet if already logged that day**. A measurements reminder can name the measurements it's for, so it stays quiet only once those are logged.
 
 ## Improved
 
-- **Missed reminders come when the phone is back:** if the phone was off when logging reminders were due, each one missed that day now arrives when the phone starts again, as long as it's under 12 hours late. If two were missed, say a weigh-in at 07:30 and photos at 08:00, both arrive. A reminder from before midnight never arrives the next day as if it were today's.
-- **Each reminder arrives once:** when a reminder is caught up after the phone was off, its alarm can't bring it a second time.
-- **The next reminder is always set:** when the phone starts up, the next reminder is set first, even if your data is slow to open.
-- **Clearer wording in Settings › Reminders:** the note now says plainly when a reminder stays quiet: when that day already has a weight, a progress photo or a logged workout.
+- **Turning the phone keeps what you typed:** the workout comment, workout time, Create workout, goals, the estimated 1RM settings and the 1RM calculator, among other sheets, keep their text, ticks and choices when the phone turns.
+- **Choice sheets don't close by accident:** **Copy workout**, **Move workout**, **Copy previous workout** and **Share workout** stay open on a tap outside, a drag down or Back once you've changed a day, a tick or an option. So does the due dose sheet once you've picked an injection site. With nothing changed, they still close as before, and the due dose sheet follows the next suggested site if another dose is recorded while it's open.
+- **Clear reminder wording:** a schedule's number can be cleared and retyped, Settings › Reminders names the days of an every-few-weeks reminder ("Every 2 weeks on Mon, Thu"), and it says when a reminder can't ring until it has days or a start date.
+- **Reminder saving is now tested:** a new test proves that when the phone fails once to note the next reminder, the second try still saves it.
 
 ## Known limitations
 
-- Reminder schedules for photos and body measurements, such as every 2 weeks, every few days or a day of the month, aren't in this update. They can't be set from Photos, the Body tracker or Settings yet (#392). Reminders still repeat on the weekdays you choose.
-- Turning the phone while some sheets are open can still clear what you typed in them, such as the workout comment, workout time and Create workout (#381).
-- Sheets where you only tick or choose things, such as Copy workout and Share workout, still close on a tap outside (#384).
+- The calendar's day filter and the Add sport sheet still close on a tap outside and lose what you entered (#396).
+- In **Add workout**, the chosen day and its review step can still be lost when the phone turns (#395).
+- **Every few weeks** on more than one day counts its weeks from the start date, not from the start of your week, so two of its days can fall in different weeks (#399). The sheet's "Next:" dates always show when it will ring.
+- On the TDEE screen, the bodyweight and body fat entry closes when the phone turns (#398).
 - Saving the medication Supply sheet without changing the amount can still restart the supply count (#382).
 - The rest timer sheet's length and Restart from the day log can still use the wrong length (#338, #339).
