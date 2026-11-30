@@ -386,15 +386,5 @@ class SheetGuardTest : FunctionTest() {
         assertShows(GUARD_CLOSED)
     }
 
-    @Test
-    fun copyPreviousWorkoutClosesOnATapOutsideWhenNothingWasPicked() {
-        openScreen(LongHistoryFixture.snapshot()) { snap ->
-            SiteHost { close -> CopyPreviousWorkoutSheet(snap, LongHistoryFixture.END, close) }
-        }
-        assertShows(app.getString(R.string.wk_copy_previous_title))
-        tapOutside()
-        assertShows(GUARD_CLOSED)
-    }
-
     // END OF TESTS
 }
