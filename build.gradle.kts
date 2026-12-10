@@ -1,10 +1,10 @@
 plugins {
     id("com.android.application") version "9.4.1" apply false
     // AGP 9 compiles Kotlin itself (#293); declaring the Kotlin plugin here, unapplied, sets the Kotlin version it uses.
-    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
     // Navigation's saved routes (#37). Version-locked to Kotlin, so Dependabot moves it in the kotlin-toolchain group.
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0" apply false
     // Room's code generator (#36). Version-locked to Kotlin (2.4.21-x), so it moves in the kotlin-toolchain group.
-    id("com.google.devtools.ksp") version "2.3.12" apply false
+    id("com.google.devtools.ksp") version "2.3.15" apply false
 }
